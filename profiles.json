@@ -1,0 +1,90 @@
+{
+  "profiles": [
+    {
+      "name": "Test",
+      "description": "",
+      "args": "",
+      "index": 1,
+      "apps": []
+    },
+    {
+      "name": "Test2",
+      "description": "",
+      "args": "",
+      "index": 2,
+      "apps": [
+        {
+          "name": "vlc",
+          "path": "E:\\apps\\VLC\\vlc.exe",
+          "args": []
+        }
+      ]
+    }
+  ],
+  "globalLaunchOptions": {
+    "vr": false,
+    "fps": 0,
+    "enableDebugGui": false,
+    "enableSdkLogLevels": false,
+    "enableUdonDebugLogging": false,
+    "skipRegistryInstall": false,
+    "midi": "",
+    "watchWorlds": false,
+    "watchAvatars": false,
+    "ignoreTrackers": "",
+    "disableHwVideoDecoding": false,
+    "enableHwVideoDecoding": false,
+    "disableAmdStutterWorkaround": false,
+    "osc": {
+      "inPort": 0,
+      "outIP": "",
+      "outPort": 0
+    },
+    "affinity": "",
+    "processPriority": 0,
+    "mainThreadPriority": 0,
+    "enforceWorldServerChecks": false,
+    "screenWidth": 0,
+    "screenHeight": 0,
+    "screenFullscreen": false,
+    "monitor": 0,
+    "customArgs": "",
+    "profile": 0
+  },
+  "profileSchema": {
+    "name": "string",
+    "username": "string",
+    "apps": "array",
+    "launchOptions": {
+      "vr": "boolean",
+      "profile": "number",
+      "fps": "number",
+      "enableDebugGui": "boolean",
+      "enableSdkLogLevels": "boolean",
+      "enableUdonDebugLogging": "boolean",
+      "skipRegistryInstall": "boolean",
+      "midi": "string",
+      "watchWorlds": "boolean",
+      "watchAvatars": "boolean",
+      "ignoreTrackers": "string",
+      "disableHwVideoDecoding": "boolean",
+      "enableHwVideoDecoding": "boolean",
+      "disableAmdStutterWorkaround": "boolean",
+      "osc": {
+        "inPort": "number",
+        "outIP": "string",
+        "outPort": "number"
+      },
+      "affinity": "string",
+      "processPriority": "number",
+      "mainThreadPriority": "number",
+      "enforceWorldServerChecks": "boolean",
+      "screenWidth": "number",
+      "screenHeight": "number",
+      "screenFullscreen": "boolean",
+      "monitor": "number",
+      "customArgs": "string"
+    }
+  },
+  "currentProfileIndex": 2
+}

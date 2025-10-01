@@ -1,0 +1,66 @@
+{
+  "name": "vrcql",
+  "version": "1.0.0",
+  "description": "VRChat Launcher with multi-account management and external app integration",
+  "main": "main.js",
+  "type": "commonjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "bun run build:renderer && bun run build:fix-paths && electron-builder",
+  "tailwind:build": "bunx postcss renderer/styles/app.css --output dist/index.css --env production",
+  "tailwind:watch": "bunx postcss renderer/styles/app.css --output dist/index.css --watch",
+    "build:renderer": "bun run tailwind:build && cd renderer && bun build index.jsx --outdir=../dist --minify && cd .. && powershell Copy-Item \"renderer\\index.html\" \"dist\\index.html\" -Force",
+    "build:fix-paths": "node fix-html.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.13",
+    "@types/bun": "latest",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+  "autoprefixer": "^10.4.21",
+    "electron": "^27.0.0",
+  "electron-builder": "^24.6.0",
+  "postcss": "^8.5.6",
+  "postcss-cli": "^11.0.0",
+    "shadcn": "^3.3.1",
+    "tailwindcss": "^4.1.13"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-label": "^2.1.7",
+    "@radix-ui/react-select": "^2.2.6",
+    "@radix-ui/react-slot": "^1.2.3",
+    "@radix-ui/react-toast": "^1.2.15",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "keytar": "^7.9.0",
+    "lucide-react": "^0.544.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tailwind-merge": "^3.3.1"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "build": {
+    "appId": "com.kqnade.vrcql",
+    "productName": "VRCQL",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "dist/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    }
+  }
+}
