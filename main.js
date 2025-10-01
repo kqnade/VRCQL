@@ -17,9 +17,28 @@ let mainWindow = null;
 let profilesData = { profiles: [], currentProfileIndex: null };
 let settingsData = { launchPath: '', windowBounds: null };
 
-// プロファイルファイルのパス
-const PROFILES_FILE = path.join(__dirname, 'profiles.json');
-const SETTINGS_FILE = path.join(__dirname, 'settings.json');
+// 設定保存先（ユーザーデータディレクトリ）
+function getConfigDir() {
+    // Electron portable/exe でも書き込み可能な userData を使用
+    return app.getPath('userData');
+}
+
+function getProfilesPath() {
+    return path.join(getConfigDir(), 'profiles.json');
+}
+
+function getSettingsPath() {
+    return path.join(getConfigDir(), 'settings.json');
+}
+
+async function ensureConfigDir() {
+    const dir = getConfigDir();
+    try {
+        await fs.mkdir(dir, { recursive: true });
+    } catch (e) {
+        // ignore if exists
+    }
+}
 
 /**
  * 暗号化・復号化ユーティリティ
@@ -160,7 +179,25 @@ function createWindow() {
  */
 async function loadProfiles() {
     try {
-        const data = await fs.readFile(PROFILES_FILE, 'utf-8');
+        await ensureConfigDir();
+        const configPath = getProfilesPath();
+        let data;
+        try {
+            data = await fs.readFile(configPath, 'utf-8');
+        } catch (readErr) {
+            // 初回移行: バンドル隣接のファイルがあれば読み込んで userData に保存
+            const bundledPath = path.join(__dirname, 'profiles.json');
+            try {
+                const bundled = await fs.readFile(bundledPath, 'utf-8');
+                await fs.writeFile(configPath, bundled);
+                data = bundled;
+            } catch (_) {
+                // 何もなければ新規作成
+                profilesData = { profiles: [], currentProfileIndex: null };
+                await saveProfiles();
+                return;
+            }
+        }
         profilesData = JSON.parse(data);
 
         // Migration to new schema
@@ -192,7 +229,7 @@ async function loadProfiles() {
 
         if (migrated) await saveProfiles();
     } catch (error) {
-        console.log('No profiles file found, creating new one');
+        console.log('Failed to load profiles, creating new one:', error?.message);
         profilesData = { profiles: [], currentProfileIndex: null };
         await saveProfiles();
     }
@@ -203,7 +240,8 @@ async function loadProfiles() {
  */
 async function saveProfiles() {
     try {
-        await fs.writeFile(PROFILES_FILE, JSON.stringify(profilesData, null, 2));
+        await ensureConfigDir();
+        await fs.writeFile(getProfilesPath(), JSON.stringify(profilesData, null, 2));
     } catch (error) {
         console.error('Failed to save profiles:', error);
         throw error;
@@ -215,7 +253,24 @@ async function saveProfiles() {
  */
 async function loadSettings() {
     try {
-        const data = await fs.readFile(SETTINGS_FILE, 'utf-8');
+        await ensureConfigDir();
+        const configPath = getSettingsPath();
+        let data;
+        try {
+            data = await fs.readFile(configPath, 'utf-8');
+        } catch (readErr) {
+            // 初回移行: バンドル隣接のファイルがあれば読み込んで userData に保存
+            const bundledPath = path.join(__dirname, 'settings.json');
+            try {
+                const bundled = await fs.readFile(bundledPath, 'utf-8');
+                await fs.writeFile(configPath, bundled);
+                data = bundled;
+            } catch (_) {
+                // 何もなければデフォルトを保存
+                await saveSettings();
+                return;
+            }
+        }
         const incoming = JSON.parse(data);
         // Migration: vrchatPath -> launchPath
         if (!incoming.launchPath && incoming.vrchatPath) {
@@ -238,7 +293,8 @@ async function loadSettings() {
  */
 async function saveSettings() {
     try {
-        await fs.writeFile(SETTINGS_FILE, JSON.stringify(settingsData, null, 2));
+        await ensureConfigDir();
+        await fs.writeFile(getSettingsPath(), JSON.stringify(settingsData, null, 2));
     } catch (error) {
         console.error('Failed to save settings:', error);
     }
